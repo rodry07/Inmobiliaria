@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catálogo Inmobiliario - Bienes Raíces Alarcón</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #00796b;
+            --primary-dark: #004d40;
+            --bg: #f4f6f9;
+            --text: #333;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 0;
+        }
+        header {
+            background-color: var(--primary-dark);
+            color: white;
+            text-align: center;
+            padding: 2rem 1rem;
+            margin-bottom: 2rem;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+        .grid-inmuebles {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+        .tarjeta-inmueble {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            transition: transform 0.2s, box-shadow 0.2s;
+            cursor: pointer;
+            border: 2px solid transparent;
+            position: relative;
+        }
+        .tarjeta-inmueble:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.1);
+        }
+        .tarjeta-inmueble.seleccionada {
+            border-color: var(--primary);
+            background-color: #f0f7f6;
+        }
+        .tarjeta-img {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+        }
+        .tarjeta-info {
+            padding: 1.5rem;
+        }
+        .tarjeta-precio {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+        .tarjeta-titulo {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+        .btn-seleccionar {
+            width: 100%;
+            padding: 0.75rem;
+            border: none;
+            border-radius: 4px;
+            background-color: #e0e0e0;
+            color: #333;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s, color 0.2s;
+        }
+        .tarjeta-inmueble.seleccionada .btn-seleccionar {
+            background-color: var(--primary);
+            color: white;
+        }
+        .badge-seleccionado {
+            display: none;
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: var(--primary);
+            color: white;
+            padding: 0.25rem 0.7rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            z-index: 10;
+        }
+        .tarjeta-inmueble.seleccionada .badge-seleccionado {
+            display: block;
+        }
+        
+        .seccion-formulario {
+            background: white;
+            padding: 2.5rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            margin-bottom: 4rem;
+        }
+        .seccion-formulario h2 {
+            color: var(--primary-dark);
+            margin-top: 0;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 0.5rem;
+        }
+        .lista-seleccionados {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 6px;
+            margin-bottom: 1.5rem;
+            border-left: 4px solid var(--primary);
+        }
+        .grupo-control {
+            margin-bottom: 1.25rem;
+        }
+        .grupo-control label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        .grupo-control input, .grupo-control select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-family: inherit;
+        }
+        .fila-doble {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+        
+        .contenedor-qr-pago {
+            background: #e0f2f1;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin: 1.5rem 0;
+            border: 2px dashed #004d40;
+            text-align: center;
+        }
+        .btn-qr {
+            background: #00796b;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            font-family: inherit;
+            transition: background 0.2s;
+        }
+        .btn-qr:hover {
+            background: var(--primary-dark);
+        }
+        .bloque-qr-desplegado {
+            display: none;
+            margin-top: 15px;
+        }
+        .bloque-qr-desplegado img {
+            width: 160px;
+            height: 160px;
+            background: white;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        .btn-enviar {
+            width: 100%;
+            padding: 1rem;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .btn-enviar:hover {
+            background-color: var(--primary-dark);
+        }
+        .btn-enviar:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Catálogo de Inmuebles Disponibles</h1>
+        <p>Selecciona uno o varios inmuebles de tu interés y agenda tu visita abajo</p>
+    </header>
+
+    <div class="container">
+        <div class="grid-inmuebles" id="contenedor-inmuebles"></div>
+
+        <div class="seccion-formulario" id="area-registro">
+            <h2>Solicitud de Inspección y Reserva</h2>
+            
+            <div class="lista-seleccionados">
+                <strong>Inmuebles seleccionados:</strong>
+                <span id="txt-inmuebles-seleccionados">Ninguno (Por favor, selecciona al menos uno del catálogo arriba)</span>
+            </div>
+
+            <form id="form-solicitud">
+                <div class="grupo-control">
+                    <label for="nombre">Nombre Completo</label>
+                    <input type="text" id="nombre" required>
+                </div>
+
+                <div class="fila-doble">
+                    <div class="grupo-control">
+                        <label for="telefono">WhatsApp (Con código de país, ej: 59170000000)</label>
+                        <input type="tel" id="telefono" placeholder="591xxxxxxx" required>
+                    </div>
+                    <div class="grupo-control">
+                        <label for="email">Correo Electrónico</label>
+                        <input type="email" id="email" required>
+                    </div>
+                </div>
+
+                <div class="fila-doble">
+                    <div class="grupo-control">
+                        <label for="fecha">Fecha de Visita</label>
+                        <input type="date" id="fecha" required>
+                    </div>
+                    <div class="grupo-control">
+                        <label for="hora">Hora de Visita</label>
+                        <input type="time" id="hora" required>
+                    </div>
+                </div>
+
+                <div class="contenedor-qr-pago">
+                    <p style="margin: 0 0 12px 0; font-weight: bold; color: #004d40;">
+                        Monto total a transferir: <span id="monto-dinamico-qr" style="font-size: 1.3rem; color: var(--primary-dark);">0</span> Bs
+                    </p>
+                    <button type="button" id="btn-generar-qr-propio" class="btn-qr">Generar Código QR de Pago</button>
+                    
+                    <div id="bloque-qr-simulado" class="bloque-qr-desplegado">
+                        <img id="img-qr-rendered" src="" alt="Código QR"><br>
+                        <small style="color: #555; display: block; margin-top: 6px;">
+                            Escanea este código QR para efectuar tu pago.
+                        </small>
+                    </div>
+                </div>
+
+                <div class="grupo-control">
+                    <label for="archivo-ci">Cargar foto del comprobante de pago</label>
+                    <input type="file" id="archivo-ci" accept="image/*,application/pdf" required>
+                </div>
+
+                <button type="submit" class="btn-enviar" id="btn-submit-form" disabled>Debes seleccionar al menos un inmueble</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // URL DE TU WEB APP GOOGLE APPS SCRIPT
+        const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxHxo_YCVMW0lq7yveWyHCu-UX5TQYTmIKgpO613nmYHzp_fqgqJBb4eiX6YENaBT22/exec";
+
+        
+        const inmuebles = [
+            // --- CASAS (Costo: 5 Bs) ---
+            {
+                id: 1,
+                titulo: "CASA MULTIFAMILIAR EN VENTA",
+                codigo: "Casa1",
+                tipo: "casa",
+                precioBs: 5,
+                imagen: "https://scontent.flpb2-2.fna.fbcdn.net/v/t39.30808-6/704682031_1303122035348461_2195869579827812144_n.jpg?stp=dst-jpg_s960x960_tt6&_nc_cat=104&ccb=1-7&_nc_sid=454cf4&_nc_ohc=KVuv7sm3mJgQ7kNvwEjb4S5&_nc_oc=AdrlBhEz2YwYrm5JaC3TVZHIAzlu2phiDUyFqVlE7Q2iCifFrbdb3F1nhyJYLiVwtjPAvgRZWX_v4t6KomZeuxbK&_nc_zt=23&_nc_ht=scontent.flpb2-2.fna&_nc_gid=ZVvmMWA5_xpF4nvW3WbG9w&_nc_ss=7b2a8&oh=00_Af412K2SyARIC5E6d3hdyaKbc7uZ5maqHeJq4b8zg-tnCw&oe=6A2108ED"
+            },
+
+            {
+                id: 2,
+                titulo: "CASA MULTIFAMILIAR DE 5 PISOS",
+                codigo: "Casa2",
+                tipo: "casa",
+                precioBs: 5,
+                imagen: "https://scontent.flpb2-2.fna.fbcdn.net/v/t39.30808-6/709121442_1541823474199831_6996769652285131163_n.jpg?stp=dst-jpg_s960x960_tt6&_nc_cat=101&ccb=1-7&_nc_sid=454cf4&_nc_ohc=Rv3Mvt-esqIQ7kNvwFgydxn&_nc_oc=AdppsCt1mQftIUfYxbVzy7iuI6sdpcRiXjC66RSNyw4iXeNjN8HmNdLhf5tYHtugSewlquK644qORvBxgBhkorC-&_nc_zt=23&_nc_ht=scontent.flpb2-2.fna&_nc_gid=iNUw0OebVTgXYSI4Zk1h-w&_nc_ss=7b2a8&oh=00_Af6QMc7We83Ei1pMNrxQnkjqLjTeHHmOgai9COkGRPBtSg&oe=6A20FBFC"
+            },
+
+            {
+                id: 3,
+                titulo: "CASA FAMILIAR",
+                codigo: "Casa3",
+                tipo: "casa",
+                precioBs: 5,
+                imagen: "https://scontent.flpb2-2.fna.fbcdn.net/v/t39.30808-6/705607814_1389938409628632_141495072176555500_n.jpg?stp=dst-jpg_s960x960_tt6&_nc_cat=104&ccb=1-7&_nc_sid=454cf4&_nc_ohc=UIkDMpvS3RAQ7kNvwGQEqQL&_nc_oc=Adq8QsYV_IQ6l35y9QnZSsRy6mpWoEbuRP9-QAALT73vTId9pkcZ0Gd6T7KQZ6asIuGGofu8tKbIO6yhmuiMMAgl&_nc_zt=23&_nc_ht=scontent.flpb2-2.fna&_nc_gid=cXN9M5E2O7Z6vVw9V69NPQ&_nc_ss=7b2a8&oh=00_Af5OmUwAesxFSnIUsjnEr83gR-6zyVKWKyMElDPlO1-ncA&oe=6A21081E"
+            },
+
+
+            {
+                id: 4,
+                titulo: "CASA EN VENTA",
+                codigo: "Casa4",
+                tipo: "casa",
+                precioBs: 5,
+                imagen: "https://scontent.flpb2-2.fna.fbcdn.net/v/t39.30808-6/710482618_1533841841611576_1446997603599387468_n.jpg?stp=dst-jpg_s960x960_tt6&_nc_cat=103&ccb=1-7&_nc_sid=454cf4&_nc_ohc=fgOdy4xBKwQQ7kNvwHQBnn8&_nc_oc=Adqvhi2MeueEpvNe-nvCxmEiwwcd5Bn5jcXuAiNBUCxPft6DkP34AfPnT3hnZcXY59efR376atPWROd8KqWu1gEp&_nc_zt=23&_nc_ht=scontent.flpb2-2.fna&_nc_gid=wBR-IOxz6AiRJfURkE3BrA&_nc_ss=7b2a8&oh=00_Af497n-pNV0S5FqKDGEhIkhgSGeWL-xx1Hpm3Jtya0q9VQ&oe=6A211F50"
+            },
+
+
+            {
+                id: 5,
+                titulo: "CASA CON DOBLE SALIDA",
+                codigo: "Casa5",
+                tipo: "casa",
+                precioBs: 5,
+                imagen: "https://scontent.flpb2-1.fna.fbcdn.net/v/t39.30808-6/707694135_2896678980669764_7580436316275152008_n.jpg?stp=dst-jpg_s960x960_tt6&_nc_cat=100&ccb=1-7&_nc_sid=454cf4&_nc_ohc=pcC7AlscTn0Q7kNvwGHdsXt&_nc_oc=AdpL8imCedM7WwV9cTTnSw-uzpzG7NOPKuGfyGT0mpF6Dh0fEeR_JzQCu7GoXgQMk1Yh1VPxAV3812e6aB1gB-Dc&_nc_zt=23&_nc_ht=scontent.flpb2-1.fna&_nc_gid=PMTcUiLvqTK4-qKMdE_kzw&_nc_ss=7b2a8&oh=00_Af4tN4EPhqy9Cc11V7KuNPA5p8sXKDfAbjtvqNuEiSOlbw&oe=6A2113E7"
+            },
+
+            // --- ALQUILERES (Costo: 3 Bs) ---
+            { 
+                id: 6,
+                titulo: "Depto en Irpavi II (Alquiler)",
+                codigo: "Alquiler1",
+                tipo: "alquiler",
+                precioBs: 3,
+                imagen: "https://scontent.flpb2-1.fna.fbcdn.net/v/t39.30808-6/672346282_10242703691074425_4857160567042052647_n.jpg?stp=dst-jpg_s960x960_tt6&_nc_cat=107&ccb=1-7&_nc_sid=946e27&_nc_ohc=mOU23nu-nK0Q7kNvwFgnffT&_nc_oc=AdoSOjztmbZ1_I1clfJxPxIb4Eg8wt0t62i-PFurZmPrRTCVKZRT0tAqaGZn30RoEH7xYpXonO7QiSKe29Kq0tX6&_nc_zt=23&_nc_ht=scontent.flpb2-1.fna&_nc_gid=coF1CuAMntvFMR3oQcyb9w&_nc_ss=7b2a8&oh=00_Af4-pecfjsYPkLyAw55MRtszEskviQITkIqSGzyDRECYbA&oe=6A210503"
+            },
+            {
+                id: 7,
+                titulo: "Departamento en alquiler en Burgaleta",
+                codigo: "Alquiler2",
+                tipo: "alquiler",
+                precioBs: 3,
+                imagen: "https://scontent.flpb2-2.fna.fbcdn.net/v/t39.30808-6/709155896_1553717489656583_3351091239652305810_n.jpg?stp=dst-jpg_s960x960_tt6&_nc_cat=106&ccb=1-7&_nc_sid=454cf4&_nc_ohc=kwBJdh9vyTkQ7kNvwEsIgnC&_nc_oc=AdoJDYLctyiqttA3oDAxr0Yae4e3dlxHDA0r8NEuYsRtEcEZeESdYOqDgzzIPisEbWXKRVMXzejcuvvjuOvxZ6nc&_nc_zt=23&_nc_ht=scontent.flpb2-2.fna&_nc_gid=1QymY9GdxHXobK-OWo8o0A&_nc_ss=7b2a8&oh=00_Af5xHwAZh-9OA2jQ2Oz-xExKk_PFu6Qf4-ck6gtU26Knlw&oe=6A211430"
+            },
+
+            { 
+                id: 8,
+                titulo: "Departamento en alquiler en Villa Concepcion",
+                codigo: "Alquiler3",
+                tipo: "alquiler",
+                precioBs: 3,
+                imagen: "https://scontent.flpb2-1.fna.fbcdn.net/v/t39.30808-6/707815959_3223971104454210_429881870508818151_n.jpg?stp=dst-jpg_s960x960_tt6&_nc_cat=102&ccb=1-7&_nc_sid=454cf4&_nc_ohc=-w9ygO1ibmEQ7kNvwG1QS_w&_nc_oc=Ado5e_NQdl34UFj5sTQDPnagOvBHq_lYWu-9wH1x2_gDlo7VEePDIpc4FW7p3JmwYatywA2FStoJHxcFP3l4R3JJ&_nc_zt=23&_nc_ht=scontent.flpb2-1.fna&_nc_gid=F9sTxkQtozGzfHQD0mqxaA&_nc_ss=7b2a8&oh=00_Af7k3Q1rApZYOfcGJp97VtXuGXnS2h2IyndcOslG_ft7HQ&oe=6A20F911"
+            },
+            { 
+                id: 9,
+                titulo: "Departamento en alquiler en Sopocachi",
+                codigo: "Alquiler4",
+                tipo: "alquiler",
+                precioBs: 3,
+                imagen: "https://scontent.flpb2-1.fna.fbcdn.net/v/t39.30808-6/709771420_122112990998735540_4672355581450116005_n.jpg?stp=dst-jpg_s960x960_tt6&_nc_cat=100&ccb=1-7&_nc_sid=454cf4&_nc_ohc=OCpBbR1XHr8Q7kNvwFaReHh&_nc_oc=AdpUCH_KjbTs3FGJIu8HiwLPyCOc53gdvZZkHTI-1QvlkY2HK5igW7q0bwo7lhNnbljtJfVfpRVNDGs5NIVCuDzD&_nc_zt=23&_nc_ht=scontent.flpb2-1.fna&_nc_gid=6RE1cOLyvrMiMRfDP_Qavw&_nc_ss=7b2a8&oh=00_Af6xdEeogtmeN3rFIvJBy4GUlDdPwu8oWql6S9tdzJkVIA&oe=6A211853"
+            }
+        ];
+
+        let inmueblesSeleccionados = [];
+
+        function cargarCatalogo() {
+            const contenedor = document.getElementById('contenedor-inmuebles');
+            contenedor.innerHTML = ""; 
+
+            inmuebles.forEach((inmueble) => {
+                const tarjeta = document.createElement('div');
+                tarjeta.className = 'tarjeta-inmueble';
+                tarjeta.id = `tarjeta-${inmueble.id}`;
+                tarjeta.onclick = () => alternarSeleccion(inmueble.id);
+
+                tarjeta.innerHTML = `
+                    <div class="badge-seleccionado">✓ Seleccionado</div>
+                    <img src="${inmueble.imagen}" alt="${inmueble.titulo}" class="tarjeta-img">
+                    <div class="tarjeta-info">
+                        <div class="tarjeta-titulo">${inmueble.titulo}</div>
+                        <div class="tarjeta-precio">Datos completos: ${inmueble.precioBs} Bs</div>
+                        <button class="btn-seleccionar" type="button">Seleccionar Inmueble</button>
+                    </div>
+                `;
+                contenedor.appendChild(tarjeta);
+            });
+        }
+
+        function alternarSeleccion(id) {
+            const item = inmuebles.find(i => i.id === id);
+            const index = inmueblesSeleccionados.findIndex(i => i.id === id);
+            const tarjetaElemento = document.getElementById(`tarjeta-${id}`);
+
+            if (index === -1) {
+                inmueblesSeleccionados.push(item);
+                tarjetaElemento.classList.add('seleccionada');
+                tarjetaElemento.querySelector('.btn-seleccionar').innerText = "Quitar de la lista";
+            } else {
+                inmueblesSeleccionados.splice(index, 1);
+                tarjetaElemento.classList.remove('seleccionada');
+                tarjetaElemento.querySelector('.btn-seleccionar').innerText = "Seleccionar Inmueble";
+            }
+            actualizarEstadoFormulario();
+        }
+
+        function calcularMontoTotal() {
+            return inmueblesSeleccionados.reduce((sum, item) => sum + item.precioBs, 0);
+        }
+
+        function actualizarEstadoFormulario() {
+            const txtResumen = document.getElementById('txt-inmuebles-seleccionados');
+            const botonSubmit = document.getElementById('btn-submit-form');
+            const spanMonto = document.getElementById('monto-dinamico-qr');
+            const bloqueQr = document.getElementById('bloque-qr-simulado');
+            
+            const totalBs = calcularMontoTotal();
+            if (bloqueQr) bloqueQr.style.display = 'none';
+
+            if (inmueblesSeleccionados.length === 0) {
+                txtResumen.innerText = "Ninguno (Por favor, selecciona al menos uno del catálogo arriba)";
+                botonSubmit.disabled = true;
+                botonSubmit.innerText = "Debes seleccionar al menos un inmueble";
+                spanMonto.innerText = "0";
+            } else {
+                const codigos = inmueblesSeleccionados.map(i => i.codigo);
+                txtResumen.innerText = `${codigos.join(", ")} (Total a pagar: ${totalBs} Bs)`;
+                botonSubmit.disabled = false;
+                botonSubmit.innerText = `Enviar Comprobante de Pago (${totalBs} Bs)`;
+                spanMonto.innerText = totalBs;
+            }
+        }
+
+        document.getElementById('btn-generar-qr-propio').addEventListener('click', () => {
+            const monto = calcularMontoTotal();
+            if (monto === 0) {
+                alert("Primero debes seleccionar al menos un inmueble del catálogo superior.");
+                return;
+            }
+            // Muestra tu QR simulado dinámico basado en el monto calculado
+            document.getElementById('img-qr-rendered').src = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=BienesRaicesAlarcon_Monto_${monto}_Bs`;
+            document.getElementById('bloque-qr-simulado').style.display = 'block';
+        });
+
+        function convertirArchivoABase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = () => {
+                    const base64String = reader.result.split(',')[1];
+                    resolve({
+                        base64: base64String,
+                        type: file.type,
+                        name: file.name
+                    });
+                };
+                reader.onerror = error => reject(error);
+            });
+        }
+
+        document.getElementById('form-solicitud').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            if (inmueblesSeleccionados.length === 0) {
+                alert("Error: No has seleccionado ningún elemento del catálogo.");
+                return;
+            }
+
+            const botonSubmit = document.getElementById('btn-submit-form');
+            botonSubmit.disabled = true;
+            botonSubmit.innerText = "Procesando y registrando solicitud...";
+
+            try {
+                const inputArchivo = document.getElementById('archivo-ci').files[0];
+                let archivoObjeto = "Sin archivo";
+                if (inputArchivo) {
+                    archivoObjeto = await convertirArchivoABase64(inputArchivo);
+                }
+
+                const cadenaCodigos = inmueblesSeleccionados.map(i => i.codigo).join(", ");
+
+                const datosPayload = {
+                    espacio: cadenaCodigos, 
+                    nombre: document.getElementById('nombre').value.trim(),
+                    telefono: document.getElementById('telefono').value.trim(),
+                    email: document.getElementById('email').value.trim(),
+                    fecha: document.getElementById('fecha').value, 
+                    hora: document.getElementById('hora').value,
+                    archivo: archivoObjeto 
+                };
+
+                const respuesta = await fetch(WEB_APP_URL, {
+                    method: 'POST',
+                    mode: 'cors',
+                    body: JSON.stringify(datosPayload)
+                });
+
+                const resultado = await respuesta.json();
+
+                if (resultado.status === "SUCCESS") {
+                    alert(`¡Comprobante enviado con éxito!\n\nSe registraron los códigos [ ${cadenaCodigos} ]. Una vez validado el depósito, te enviaremos los datos a tu WhatsApp.`);
+                    
+                    document.getElementById('form-solicitud').reset();
+                    inmueblesSeleccionados = [];
+                    document.querySelectorAll('.tarjeta-inmueble').forEach(t => {
+                        t.classList.remove('seleccionada');
+                        t.querySelector('.btn-seleccionar').innerText = "Seleccionar Inmueble";
+                    });
+                    actualizarEstadoFormulario();
+                } else if (resultado.status === "CONFLICT") {
+                    alert("Lo sentimos, este inmueble ya cuenta con una inspección agendada para esa misma fecha y hora.");
+                } else {
+                    alert("Error en el servidor: " + (resultado.message || "No se pudo procesar."));
+                }
+
+            } catch (error) {
+                console.error("Error en la petición:", error);
+                alert("Hubo un problema de red. Asegúrate de haber publicado tu Apps Script como Web App accesible para 'Cualquiera'.");
+            } finally {
+                botonSubmit.disabled = inmueblesSeleccionados.length === 0;
+                actualizarEstadoFormulario();
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', cargarCatalogo);
+    </script>
+</body>
+</html>
